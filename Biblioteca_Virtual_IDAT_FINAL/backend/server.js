@@ -1,0 +1,18 @@
+const path=require('path');
+const express=require('express');
+const cors=require('cors');
+const {verifyDatabase,isDatabaseAvailable}=require('./config/db');
+const {errorHandler}=require('./middleware/validate');
+const app=express();
+app.use(cors()); app.use(express.json());
+app.use('/api/libros',require('./routes/libros.routes'));
+app.use('/api/usuarios',require('./routes/usuarios.routes'));
+app.use('/api/reportes',require('./routes/reportes.routes'));
+app.get('/api/estado',(req,res)=>res.json({ok:true,database:isDatabaseAvailable()?'mysql':'memoria-demo'}));
+const frontend=path.join(__dirname,'../frontend');
+app.use(express.static(frontend));
+app.get('/',(req,res)=>res.sendFile(path.join(frontend,'index.html')));
+app.use(errorHandler);
+const PORT=Number(process.env.PORT||3000);
+verifyDatabase().finally(()=>app.listen(PORT,()=>console.log(`📚 Biblioteca: http://localhost:${PORT}`)));
+module.exports=app;
